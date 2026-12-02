@@ -173,8 +173,7 @@ pub mod debug {
         use crate::env::DefaultFileSystem;
         use crate::log_batch::{Command, LogBatch};
         use crate::pipe_log::{FileBlockHandle, LogFileContext, LogQueue, Version};
-        use crate::test_util::{generate_entries, PanicGuard};
-        use raft::eraftpb::Entry;
+        use crate::test_util::{generate_entries, Entry, PanicGuard};
 
         #[test]
         fn test_debug_file_basic() {

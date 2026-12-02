@@ -1,7 +1,7 @@
 // Copyright (c) 2017-present, PingCAP, Inc. Licensed under Apache-2.0.
 
 use criterion::{criterion_group, BenchmarkId, Criterion};
-use raft::eraftpb::Entry;
+use raft_engine::test_util::Entry;
 use raft_engine::ReadableSize;
 use raft_engine::{Config as EngineConfig, Engine, LogBatch, MessageExt, Result};
 use rand::{Rng, SeedableRng};

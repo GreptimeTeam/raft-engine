@@ -58,8 +58,8 @@ mod pipe_log;
 mod purge;
 #[cfg(feature = "swap")]
 mod swappy_allocator;
-#[cfg(test)]
-mod test_util;
+#[doc(hidden)]
+pub mod test_util;
 mod util;
 mod write_barrier;
 
@@ -220,7 +220,7 @@ pub(crate) fn is_internal_key(s: &[u8], ext: Option<&[u8]>) -> bool {
 #[cfg(test)]
 mod tests {
     use crate::log_batch::MessageExt;
-    use raft::eraftpb::Entry;
+    use crate::test_util::Entry;
 
     #[ctor::ctor]
     fn init() {

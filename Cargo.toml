@@ -3,7 +3,7 @@ name = "raft-engine"
 version = "0.4.2"
 authors = ["The TiKV Project Developers"]
 edition = "2018"
-rust-version = "1.75.0"
+rust-version = "1.81.0"
 description = "A persistent storage engine for Multi-Raft logs"
 readme = "README.md"
 repository = "https://github.com/tikv/raft-engine"
@@ -49,9 +49,9 @@ nix = "0.26"
 num-derive = "0.4"
 num-traits = "0.2"
 parking_lot = "0.12"
-prometheus = { version = "0.13" }
+prometheus = { version = "0.14" }
 prometheus-static-metric = "0.5"
-protobuf = "2"
+prost = "0.14"
 rayon = "1.5"
 rhai = { version = "1.7", features = ["sync"], optional = true }
 scopeguard = "1.1"
@@ -64,8 +64,6 @@ thiserror = "1.0"
 criterion = "0.4"
 ctor = "0.2"
 env_logger = "0.10"
-kvproto = { git = "https://github.com/pingcap/kvproto.git", default-features = false, features = ["protobuf-codec"] }
-raft = { git = "https://github.com/tikv/raft-rs", branch = "master", default-features = false, features = ["protobuf-codec"] }
 rand = "0.8"
 rand_distr = "0.4"
 tempfile = "3.6"
@@ -90,11 +88,6 @@ swap = [
 std_fs = []
 
 nightly_group = ["nightly", "swap"]
-
-[patch.crates-io]
-raft-proto = { git = "https://github.com/tikv/raft-rs", branch = "master" }
-protobuf = { git = "https://github.com/pingcap/rust-protobuf", branch = "v2.8" }
-protobuf-codegen = { git = "https://github.com/pingcap/rust-protobuf", branch = "v2.8" }
 
 [workspace]
 members = ["stress", "ctl"]

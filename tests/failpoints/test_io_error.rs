@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use fail::FailGuard;
-use raft::eraftpb::Entry;
 use raft_engine::env::ObfuscatedFileSystem;
 use raft_engine::internals::*;
+use raft_engine::test_util::Entry;
 use raft_engine::*;
 
 use crate::util::*;

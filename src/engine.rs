@@ -8,7 +8,7 @@ use std::thread::{Builder as ThreadBuilder, JoinHandle};
 use std::time::{Duration, Instant};
 
 use log::{error, info};
-use protobuf::{parse_from_bytes, Message};
+use prost::Message as _;
 
 use crate::config::{Config, RecoveryMode};
 use crate::consistency::ConsistencyChecker;
@@ -234,11 +234,15 @@ where
         Ok(())
     }
 
-    pub fn get_message<S: Message>(&self, region_id: u64, key: &[u8]) -> Result<Option<S>> {
+    pub fn get_message<S: prost::Message + Default>(
+        &self,
+        region_id: u64,
+        key: &[u8],
+    ) -> Result<Option<S>> {
         let _t = StopWatch::new(&*ENGINE_READ_MESSAGE_DURATION_HISTOGRAM);
         if let Some(memtable) = self.memtables.get(region_id) {
             if let Some(value) = memtable.read().get(key) {
-                return Ok(Some(parse_from_bytes(&value)?));
+                return Ok(Some(S::decode(value.as_ref())?));
             }
         }
         Ok(None)
@@ -263,11 +267,11 @@ where
         mut callback: C,
     ) -> Result<()>
     where
-        S: Message,
+        S: prost::Message + Default,
         C: FnMut(&[u8], S) -> bool,
     {
         self.scan_raw_messages(region_id, start_key, end_key, reverse, move |k, raw_v| {
-            if let Ok(v) = parse_from_bytes(raw_v) {
+            if let Ok(v) = S::decode(raw_v) {
                 callback(k, v)
             } else {
                 true
@@ -593,7 +597,7 @@ where
                 )?,
             );
         }
-        let e = parse_from_bytes(
+        let e = M::Entry::decode(
             &cache.block.borrow()
                 [idx.entry_offset as usize..(idx.entry_offset + idx.entry_len) as usize],
         )?;
@@ -630,10 +634,8 @@ pub(crate) mod tests {
     use crate::file_pipe_log::{parse_reserved_file_name, FileNameExt};
     use crate::log_batch::AtomicGroupBuilder;
     use crate::pipe_log::Version;
-    use crate::test_util::{generate_entries, PanicGuard};
+    use crate::test_util::{generate_entries, Entry, PanicGuard, RaftLocalState};
     use crate::util::ReadableSize;
-    use kvproto::raft_serverpb::RaftLocalState;
-    use raft::eraftpb::Entry;
     use std::collections::{BTreeSet, HashSet};
     use std::fs::OpenOptions;
     use std::path::PathBuf;
@@ -1384,14 +1386,14 @@ pub(crate) mod tests {
                 .unwrap();
 
         let mut log_batch = LogBatch::default();
-        let empty_entry = Entry::new();
-        assert_eq!(empty_entry.compute_size(), 0);
+        let empty_entry = Entry::default();
+        assert_eq!(empty_entry.encoded_len(), 0);
         log_batch
             .add_entries::<Entry>(0, &[empty_entry.clone()])
             .unwrap();
         engine.write(&mut log_batch, false).unwrap();
-        let empty_state = RaftLocalState::new();
-        assert_eq!(empty_state.compute_size(), 0);
+        let empty_state = RaftLocalState::default();
+        assert_eq!(empty_state.encoded_len(), 0);
         log_batch
             .put_message(1, b"key".to_vec(), &empty_state)
             .unwrap();
